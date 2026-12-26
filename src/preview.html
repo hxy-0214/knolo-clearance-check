@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Clearance check · JIG8</title>
+<style>
+:root{
+  --ink:#142b3b;--soft:#4a6070;--paper:#f6f2e8;--white:#faf7f0;--line:#bfb8a8;
+  --light:#ddd7c8;--wash:#efeade;--good:#0e6b66;--mint:#dcece9;--hot:#b53422;--pink:#f6dfda;
+  --serif:Georgia,'Times New Roman',serif;--mono:Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:14px/1.45 var(--serif);color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1280px;margin:auto;padding:28px 40px 24px}
+header,footer,.pair,.row,summary,.section-line{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{padding:10px 0 11px;border-top:5px double var(--ink);border-bottom:1px solid var(--ink)}
+h1,h2,p,dl,dd,pre{margin:0}
+h1{font:bold 30px/1.2 var(--serif);letter-spacing:-.8px}
+.caption{display:flex;align-items:baseline;column-gap:22px;flex-wrap:wrap}
+.soft,dt,footer{color:var(--soft)}
+.eyebrow,h2,.label,.mono,.verdict,.bandlabel,.chip,.lot,.headrow,summary,dd,.formula,.scale,.chart-label,.value,.state,code,pre{
+  font-family:var(--mono);font-variant-numeric:tabular-nums
+}
+.eyebrow,.label,h2,.chip,.headrow,.state{font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.eyebrow{letter-spacing:.1em;color:var(--soft);margin:0 0 3px}
+.status{flex:none;padding:6px 13px;min-width:292px;border:1.5px solid var(--ink);background:var(--wash)}
+.status .pair{gap:24px}
+.verdict{font-size:21px;line-height:1.16;text-transform:uppercase}
+.value{font-size:13px;color:var(--ink)}
+[data-state=Pass]{--statusColor:var(--good);--tint:var(--mint)}
+[data-state=Recheck],[data-state=Reject]{--statusColor:var(--hot);--tint:var(--pink)}
+[data-state=Hold]{--statusColor:var(--soft);--tint:var(--wash)}
+.status,.calculation.selected{color:var(--statusColor);border-color:var(--statusColor);background:var(--tint)}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);border-bottom:1px solid var(--ink)}
+aside{border-right:1px solid var(--line);padding:18px 19px 15px 0;min-width:0}
+article{padding:18px 0 16px 20px;min-width:0}
+h2,.section-line{font-size:11.5px;font-weight:bold;line-height:1.5}
+.heading,.section-line{border-bottom:1px solid var(--line);padding-bottom:4px}
+.section-line{align-items:baseline;flex-wrap:wrap;gap:3px 10px}
+.section-line>span{font-weight:normal;font-size:12px;color:var(--soft)}
+h2 span{margin-right:9px}
+aside section+section{margin-top:20px}
+article section+section{margin-top:17px;border-top:1px solid var(--line);padding-top:5px}
+button{font:inherit;color:inherit;border:0;margin:0;padding:0;cursor:pointer;background:none;text-align:left}
+button,summary{-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid #155fa5;outline-offset:2px;position:relative;z-index:8}
+.draw{width:100%;display:grid;grid-template-columns:12px 1fr auto;gap:0 9px;align-items:center;margin-top:8px;padding:7px 10px;border:1px solid var(--line);background:var(--white)}
+.draw .square{width:10px;height:10px;border:1px solid var(--ink);grid-row:1/3}
+.draw b{font-size:15px}
+.draw .mono{grid-column:2/-1;font-size:12px;color:var(--soft)}
+.draw .chip{font-size:10px;color:var(--soft)}
+.draw[aria-pressed=true]{background:var(--wash);border-color:var(--ink);box-shadow:inset 4px 0 var(--ink)}
+.draw[aria-pressed=true] .square{background:var(--ink)}
+.draw[aria-pressed=true] .chip{color:var(--good);font-weight:bold}
+.permit{font-size:13px;margin-top:6px}
+.lot,.headrow{width:100%;display:grid;grid-template-columns:26% 44% 30%;align-items:center;text-align:left;padding:0 11px}
+.lot>*:last-child,.headrow>*:last-child{text-align:right}
+.headrow{font-size:10.5px;color:var(--soft);padding-top:5px;padding-bottom:4px}
+.lot{height:39px;border-top:1px solid var(--light);font-size:13px}
+.lot:last-child{border-bottom:1px solid var(--line)}
+.lot[aria-pressed=true]{background:var(--tint);box-shadow:inset 4px 0 var(--statusColor),inset 0 0 0 1px var(--ink);border-color:transparent}
+.lot b:last-child{color:var(--statusColor)}
+.draw:not([aria-pressed=true]):hover,.lot:not([aria-pressed=true]):hover,summary:hover{background:var(--wash);box-shadow:inset 2px 0 var(--ink)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0}
+dd{text-align:right;font-size:12px;align-self:center}
+.key{font-size:12px;margin-top:16px;border-top:1px solid var(--line);padding-top:8px}
+.key p{display:flex;align-items:center;gap:9px;margin:4px 0}
+.swatch{display:inline-block;width:16px;height:11px;background:var(--mint);border:1px solid var(--good)}
+.swatch.good{background:var(--good)}
+.swatch.bad{border-color:var(--hot);background:var(--hot)}
+.plotbox{display:grid;grid-template-columns:137px minmax(0,1fr);padding:10px 16px 0 0}
+.legend-rows{position:relative;height:206px}
+.tracename{position:absolute;width:calc(100% - 14px);transform:translateY(-50%);border:1px solid transparent;padding:5px 7px;color:var(--soft)}
+.tracename b{display:block;font-size:14px}
+.tracename small{font:12px var(--mono)}
+.tracename.active{border-color:var(--ink);background:var(--wash);color:var(--ink)}
+.plot{height:206px;position:relative}
+.zone{position:absolute;top:24px;bottom:32px;background:var(--mint);border-inline:1px solid var(--good)}
+.bandlabel{position:absolute;left:50%;transform:translateX(-50%);font-size:11.5px;color:var(--good);font-weight:bold;white-space:nowrap}
+.baseline{position:absolute;height:1px;background:var(--light);width:100%}
+.bar{position:absolute;transform:translateY(-50%);height:18px;border:1px solid var(--ink);background:var(--white)}
+.bar.inside{background:var(--good);border-color:var(--good)}
+.bar.outside{background:var(--hot);border-color:var(--hot)}
+.bar.dim{background-color:var(--white);border-color:var(--soft)}
+.bar.dim.outside{background:repeating-linear-gradient(135deg,var(--white) 0 3px,var(--hot) 3px 4px);border-color:var(--hot)}
+.chart-label{font-size:11.5px;font-weight:bold;white-space:nowrap;position:absolute;transform:translate(-50%,-50%)}
+.bracket{position:absolute;height:8px;border:1px solid var(--hot);border-bottom:0}
+.bracket b{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font:700 11px var(--mono);white-space:nowrap;color:var(--hot)}
+.unit{text-transform:none}
+.axis{position:absolute;height:1.5px;background:var(--ink);width:100%;bottom:32px}
+.tick{position:absolute;top:0;width:1px;height:5px;background:var(--ink)}
+.tick.major{height:9px}
+.tick label{position:absolute;transform:translateX(-50%);font:11px var(--mono);top:12px;color:var(--soft)}
+.tick.special,.tick.special label{color:var(--good);font-weight:bold}
+.plotfoot{text-align:center;margin-top:2px;color:var(--soft);font-size:13px}
+.measure{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.calculation{padding:10px 11px;background:var(--white);border:1px solid var(--line);min-width:0}
+.calculation .label{font-size:10.5px;font-weight:bold;letter-spacing:.02em}
+.formula{font-size:12.5px;white-space:nowrap;color:var(--ink);margin-top:6px}
+.formula.out{color:var(--hot);font-weight:bold}
+.explain{margin-top:7px;font-size:13px;color:var(--soft)}
+.receipts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin-top:10px}
+.receipt{border:1px solid var(--ink);background:var(--white);min-width:0}
+summary{cursor:pointer;list-style:none;font-size:11.5px;line-height:1.4}
+summary::-webkit-details-marker{display:none}
+summary:before{content:'▸';font-family:Arial,sans-serif}
+details[open]>summary:before{content:'▾'}
+.receipt>summary{padding:7px 10px;background:var(--wash);gap:8px}
+.receipt[open]>summary{border-bottom:1px solid var(--line)}
+.summary-label{flex:1;font-weight:bold}
+.state{font-size:10.5px;letter-spacing:0;color:var(--good);font-weight:bold}
+.stale{color:var(--soft)}
+.receipt-body{padding:5px 12px 12px}
+.receipt-body dl{grid-template-columns:114px minmax(0,1fr);gap:6px 8px;font-size:13px;margin-bottom:12px}
+.receipt-body dd{text-align:left;overflow-wrap:anywhere}
+.json summary{border:1px solid var(--ink);background:var(--wash);padding:5px 10px;width:fit-content;gap:7px}
+.json[open] summary{margin-bottom:6px}
+pre{font-size:11px;line-height:1.5;max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);padding:9px;border:1px solid var(--light)}
+aside .receipt{margin-top:8px}
+aside .receipt-body dl{grid-template-columns:70px minmax(0,1fr)}
+aside .receipt-body dd{font-size:11px}
+.audit-note{font-size:12px;margin-top:7px;color:var(--soft)}
+.warn,.error{color:var(--hot)}
+.error{border:1px solid var(--hot);padding:8px;margin-top:12px}
+footer{padding:10px 0 9px;border-bottom:2px solid var(--ink);font-size:12px}
+footer .mono{font-size:11px}
+@media(max-width:1150px){
+  main{padding:25px 28px}.layout{grid-template-columns:295px minmax(0,1fr)}.plotbox{grid-template-columns:126px minmax(0,1fr)}
+  .formula{font-size:11.6px}.receipt-body dl{grid-template-columns:94px minmax(0,1fr)}
+}
+@media(max-width:1060px){
+  .layout{display:block}aside{border-right:none;border-bottom:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+  aside section+section{margin:0}article{padding-left:0}h1{font-size:27px}
+  .key{margin-top:10px}dd{font-size:11px}.lot{font-size:12px;height:34px}.draw{padding:7px 6px;gap:0 6px}
+  .draw .mono{font-size:11px}.draw .chip{font-size:9px}.lot,.headrow{padding-inline:7px}
+}
+@media(max-width:790px){
+  main{padding:17px 16px}h1{font-size:26px}.caption{display:block}.caption span{display:none}
+  .status{min-width:190px}.status .pair{gap:8px;flex-wrap:wrap}.verdict{font-size:18px}
+  aside{grid-template-columns:1fr 1fr}aside section:nth-child(3){grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+  aside section:nth-child(3) .heading{grid-column:1/-1}aside section:nth-child(3)>#lot-receipt{grid-column:1/-1;margin-top:6px;grid-row:3}
+  .key{border:0;padding-top:0}.measure{grid-template-columns:1fr}.calculation{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:baseline}.calculation .label{min-width:26%}
+  .formula{margin-top:0}.receipts{grid-template-columns:1fr}.plotbox{grid-template-columns:114px minmax(0,1fr)}footer{flex-wrap:wrap;gap:5px}
+}
+@media(max-width:560px){
+  header{display:block}.status{margin-top:10px;padding:7px 11px}.status .label{margin-bottom:2px}.verdict{font-size:20px}
+  aside{display:block;padding:12px 0}aside section+section{margin:14px 0 0}.draws{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .draw{grid-template-columns:11px 1fr}.draw .chip{display:none}.draw .mono{font-size:10.5px;grid-column:1/-1}.lot{height:37px}
+  aside section:nth-child(3){display:block}aside .key{display:none}
+  .tracename{padding:3px 2px;width:calc(100% - 7px)}.tracename b{font-size:12px}.tracename small{font-size:10.5px}
+  .plotbox{grid-template-columns:87px minmax(0,1fr);padding-right:9px}.bandlabel{font-size:10.5px}.tick label{font-size:10px}
+  .chart-label{font-size:10px}.formula,.calculation .label{font-size:12px}.calculation .label{width:100%}
+  .calculation{gap:6px 15px}.state{font-size:10px}.receipt-body dl{grid-template-columns:82px minmax(0,1fr)}.receipt-body dd{font-size:11px}
+}
+@media print{
+  main{padding:0}body{background:white;font-size:11px}.layout{display:grid;grid-template-columns:25% 1fr}article{padding-left:12px}
+  aside,aside section:nth-child(3){display:block;padding-right:10px}aside section+section{margin-top:13px}.json{display:none}
+  .receipts{grid-template-columns:1fr 1fr}.measure{grid-template-columns:repeat(3,1fr)}.calculation{padding:5px}.formula{font-size:10px}
+  *{print-color-adjust:exact}details,section{break-inside:avoid}
+}
+</style>
+<main>
+<header>
+ <div><div class="eyebrow">Print workshop &nbsp; / &nbsp; JIG8 &nbsp; / &nbsp; Inspection record</div>
+ <div class="caption"><h1>Clearance check</h1><span class="soft">Pin selection for a paper registration jig</span></div></div>
+ <div class="status" id="status" role="status" aria-live="polite"><div class="label" id="order"></div>
+ <div class="pair"><strong id="verdict" class="verdict">Hold</strong><b id="range" class="value"></b></div></div>
+</header>
+<noscript>Enable JavaScript to explore the ten recorded cases.</noscript>
+<p class="error" id="error" hidden></p>
+<div class="layout">
+ <aside>
+  <section><h2 class="heading"><span>01</span>Drawing revision</h2>
+   <div id="drawings" class="draws" role="group" aria-label="Drawing revision"></div>
+   <p class="permit" id="permit"></p>
+  </section>
+  <section><h2 class="heading"><span>02</span>Pin lots · <b id="drawing-name"></b></h2>
+   <div class="headrow"><div>Lot</div><div>Gap · <span class="unit">µm</span></div><div>Decision</div></div>
+   <div id="lots" role="group" aria-label="Pin lot"></div>
+  </section>
+  <section><h2 class="heading"><span>03</span><b id="lot-name"></b> measurements</h2>
+   <dl id="measurements"></dl><div id="lot-receipt"></div>
+   <div class="key"><p><i class="swatch"></i>Permitted clearance</p><p><i class="swatch good"></i>Within limits</p><p><i class="swatch bad"></i>Outside limits</p></div>
+  </section>
+ </aside>
+ <article>
+  <section><div class="section-line"><h2><span>04</span>Clearance by revision · <b id="plot-lot"></b></h2><span class="mono">Diametral clearance · µm</span></div>
+   <div class="plotbox" role="img" id="figure"><div class="legend-rows" id="labels"></div><div id="plot" class="plot"></div></div>
+   <p class="plotfoot">Clearance = bore diameter − pin diameter</p>
+  </section>
+  <section><div class="section-line"><h2><span>05</span>Limit calculations</h2><span>All dimensions below in mm</span></div>
+   <div id="math" class="measure"></div><p class="explain" id="explanation"></p>
+  </section>
+  <section><div class="section-line"><h2><span>06</span>Knolo receipts</h2><span>A receipt can match the file and still cite the wrong revision.</span></div>
+   <div id="receipts" class="receipts"></div>
+   <p class="audit-note">A digest match checks the embedded receipt against its recorded SHA-256 value. Run <code>npm run check</code> to replay it against the image.</p>
+  </section>
+ </article>
+</div>
+<footer><span>Fictional teaching example. The limits and measurements are invented.</span><span class="mono">JIG8 &nbsp; / &nbsp; OFFLINE WORKSHEET</span></footer>
+</main>
+<script type="application/json" id="inputs">/* __DATA__ */</script>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const revs=['A','B']
+const mm=n=>(n/1000).toFixed(3).replace('-','−')
+const fmt=n=>String(n).replace('-','−')
+const span=(a,f=fmt)=>a ? a.map(f).join('–') : 'Unknown'
+const short=s=>s.replace('sha256-','').slice(0,10)+'…'+s.slice(-8)
+const revName=r=>'Drawing '+r
+const set=(id,text)=>{el(id).textContent=text}
+let model, revision='B', lot='P17', integrity={}
+function node(parent,tag,klass='',text=''){
+  const x=document.createElement(tag)
+  if(klass)x.className=klass
+  x.textContent=text
+  parent.append(x)
+  return x
+}
+function field(dl,name,value){
+  node(dl,'dt','',name)
+  return node(dl,'dd','',value)
+}
+function failure(){
+  el('status').dataset.state='Hold'
+  set('order','Evidence check failed')
+  set('verdict','Hold')
+  set('range','')
+  el('error').hidden=false
+  set('error','The worksheet data or receipt digest is missing or inconsistent. Use the original project to replay the evidence.')
+  document.querySelector('.layout').hidden=true
+  document.querySelector('.layout').style.display='none'
+}
+async function confirmBundles(){
+  for(const key of [...revs,...model.rows.map(r=>r.lot)]){
+    const raw=model.bundles[key]
+    const {receipt,pack}=JSON.parse(raw)
+    const e=model.evidence[key], pin=model.pins[e.image]
+    if(!pin || pack.stateRoot!==pin.stateRoot || pack.byteSha256!==pin.sha256 ||
+       receipt.imageId!==e.image || receipt.query!==e.query || receipt.receiptId!==e.receiptId ||
+       receipt.returned.length!==1 || receipt.returned[0].objectId!==e.objectId)throw Error('Wrong record')
+    if(!globalThis.crypto?.subtle){integrity[key]='Recorded';continue}
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))
+    const hex=Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')
+    if('sha256-'+hex!==e.bundle)throw Error('Digest mismatch')
+    integrity[key]='Digest match'
+  }
+}
+function controls(){
+  for(const r of revs){
+    const b=node(el('drawings'),'button','draw')
+    b.id='rev'+r
+    node(b,'span','square')
+    node(b,'b','',revName(r))
+    node(b,'span','chip')
+    node(b,'span','mono','Bore '+span(model.facts[r].bore,mm)+' mm')
+    b.onclick=()=>{revision=r;update()}
+  }
+  for(const row of model.rows){
+    const b=node(el('lots'),'button','lot')
+    b.id='lot'+row.lot
+    node(b,'b','',row.lot)
+    node(b,'span')
+    node(b,'b')
+    b.onclick=()=>{lot=row.lot;update()}
+  }
+}
+function draw(ranges,allowed){
+  const plot=el('plot'), labels=el('labels')
+  plot.replaceChildren()
+  labels.replaceChildren()
+  const [min,max]=allowed
+  const wide=ranges.some(o=>o.gap&&(o.gap[0]<8 || o.gap[1]>32))
+  const [start,end]=wide?[-6,52]:[8,32]
+  const scale=x=>100*(x-start)/(end-start)+'%'
+  function area(css,a,b,y){
+    const x=node(plot,'div',css)
+    x.style.left=scale(a)
+    x.style.width=(100*(b-a)/(end-start))+'%'
+    if(y!==undefined)x.style.top=y+'px'
+    return x
+  }
+  node(plot,'div','bandlabel','Allowed '+span(allowed)+' µm inclusive')
+  area('zone',min,max)
+  revs.forEach((r,i)=>{
+    const y=61+65*i, {gap,verdict}=ranges[i]
+    const selected=r===revision
+    const name=node(labels,'div','tracename'+(selected?' active':''))
+    name.style.top=y+'px'
+    node(name,'b','',revName(r))
+    node(name,'small','',gap?span(gap)+' µm':'Unknown')
+    area('baseline',start,end,y)
+    if(!gap){
+      const missing=node(plot,'span','chart-label','Error bound unknown')
+      missing.style.left='50%';missing.style.top=y+'px'
+      return
+    }
+    const [lo,hi]=gap
+    function bar(a,b,style){
+      if(a<b)area('bar '+style+(selected?'':' dim'),a,b,y)
+    }
+    bar(lo,Math.min(hi,min),'outside')
+    bar(Math.max(lo,min),Math.min(hi,max),'inside')
+    bar(Math.max(lo,max),hi,'outside')
+    if(verdict==='Recheck'){
+      const a=lo<min?lo:max, b=lo<min?min:hi
+      const bracket=area('bracket',a,b,y-23)
+      node(bracket,'b','',(lo<min?'−':'+')+(b-a)+' µm')
+    }
+    for(const [v,dir] of [[lo,-1],[hi,1]]){
+      const label=node(plot,'span','chart-label',fmt(v))
+      label.style.left=scale(v)
+      label.style.top=y+'px'
+      if(v-start<3||end-v<3){
+        label.style.transform='translate(-50%, 10px)'
+      }else{
+        label.style.transform=dir<0?'translate(calc(-100% - 7px), -50%)':'translate(7px,-50%)'
+      }
+      if(v<min||v>max)label.style.color='var(--hot)'
+    }
+  })
+  const axis=node(plot,'div','axis')
+  for(let v=start;v<=end;v+=wide?2:1){
+    const major=wide?[-6,4,12,20,28,36,44,52].includes(v):v%4===0
+    const t=node(axis,'div','tick'+(major?' major':'')+([min,max].includes(v)?' special':''))
+    t.style.left=scale(v)
+    if(major)node(t,'label','',fmt(v))
+  }
+  el('figure').setAttribute('aria-label','Allowed '+span(allowed)+' micrometres. '+ranges.map((r,i)=>revName(revs[i])+' '+span(r.gap)+' '+r.verdict).join('. '))
+}
+function card(title,selected,verdict,lines){
+  const c=node(el('math'),'div','calculation'+(selected?' selected':''))
+  c.dataset.state=verdict
+  node(c,'div','label',title)
+  for(const [text,out] of lines)node(c,'div','formula'+(out?' out':''),text)
+}
+function calculations(batch,results){
+  const current=results[revision], e=batch.errorBound
+  el('math').replaceChildren()
+  if(e===null){
+    card('Possible pin diameter',false,'Hold',[['Error bound missing']])
+    for(const r of revs)card(revName(r),r===revision,'Hold',[['Cannot calculate']])
+    set('explanation','Hold this lot until the measurement error bound is known. A missing value cannot be treated as zero.')
+    return
+  }
+  const [a,b]=batch.readings, [p,q]=current.pin
+  card('Possible pin diameter',false,'',[[mm(a)+' − '+mm(e)+' = '+mm(p)],[mm(b)+' + '+mm(e)+' = '+mm(q)]])
+  for(const r of revs){
+    const [x,y]=model.facts[r].bore, [lo,hi]=results[r].gap, [min,max]=model.facts[r].clearance
+    card(revName(r)+' · '+results[r].verdict,r===revision,results[r].verdict,[
+      [mm(x)+' − '+mm(q)+' = '+mm(lo),lo<min || lo>max],
+      [mm(y)+' − '+mm(p)+' = '+mm(hi),hi<min || hi>max]
+    ])
+  }
+  const [lo,hi]=current.gap,[min,max]=model.facts[revision].clearance
+  let note
+  if(current.verdict==='Pass')note='Every possible gap falls within the allowed band, including its endpoints.'
+  else if(current.verdict==='Reject')note=hi<min?'Even the largest possible gap is '+(min-hi)+' µm below the minimum.':'Even the smallest possible gap is '+(lo-max)+' µm above the maximum.'
+  else note=(lo<min?'The smallest possible gap is '+(min-lo)+' µm below the minimum.':'The largest possible gap is '+(hi-max)+' µm above the maximum.')+' A closer measurement could resolve the overlap.'
+  set('explanation',note)
+}
+function receipt(target,key,title,isDrawing){
+  const e=model.evidence[key], isCurrent=key===revision
+  const box=node(target,'details','receipt')
+  box.open=isDrawing
+  const summary=node(box,'summary')
+  node(summary,'span','summary-label',title)
+  const note=isDrawing?(isCurrent?' · Selected':' · Compare'):''
+  node(summary,'span','state'+(!isCurrent&&isDrawing?' stale':''),integrity[key]+note)
+  const body=node(box,'div','receipt-body')
+  const info=node(body,'dl')
+  field(info,'Query',e.query)
+  field(info,'Receipt',e.receiptId)
+  field(info,'Image',e.image+'.v5')
+  field(info,'Bundle',short(e.bundle)).title=e.bundle
+  const more=node(body,'details','json')
+  node(more,'summary','','View receipt JSON')
+  node(more,'pre','',model.bundles[key]).tabIndex=0
+}
+function update(){
+  const batch=model.facts[lot]
+  const drawing=model.facts[revision]
+  const row=model.rows.find(x=>x.lot===lot)
+  const result=row.results[revision]
+  el('status').dataset.state=result.verdict
+  set('order',revName(revision)+' / Lot '+lot)
+  set('verdict',result.verdict)
+  set('range',result.gap?span(result.gap)+' µm':'Missing bound')
+  set('drawing-name',revName(revision))
+  set('permit','Allowed gap '+span(drawing.clearance)+' µm, including both limits.')
+  set('lot-name',lot);set('plot-lot',lot)
+  for(const r of revs){
+    const b=el('rev'+r)
+    b.setAttribute('aria-pressed',String(revision===r))
+    b.querySelector('.chip').textContent=revision===r?'Selected':'Compare'
+  }
+  for(const x of model.rows){
+    const b=el('lot'+x.lot), ans=x.results[revision]
+    b.setAttribute('aria-pressed',String(lot===x.lot))
+    b.dataset.state=ans.verdict
+    b.children[1].textContent=span(ans.gap)
+    b.children[2].textContent=ans.verdict
+  }
+  const data=el('measurements')
+  data.replaceChildren()
+  field(data,'Measured pin',span(batch.readings,mm)+' mm')
+  field(data,'Error bound',batch.errorBound===null?'Unknown':'±'+batch.errorBound+' µm')
+  field(data,'Possible pin',result.pin?span(result.pin,mm)+' mm':'Unknown').style.fontWeight='bold'
+  draw(revs.map(r=>row.results[r]),drawing.clearance)
+  calculations(batch,row.results)
+  const receipts=el('receipts')
+  receipts.replaceChildren()
+  for(const r of revs)receipt(receipts,r,revName(r),true)
+  const lr=el('lot-receipt')
+  lr.replaceChildren()
+  receipt(lr,lot,'Lot '+lot,false)
+}
+async function start(){
+  model=JSON.parse(el('inputs').textContent)
+  await confirmBundles()
+  controls()
+  update()
+}
+start().catch(failure)
+</script>
+</html>

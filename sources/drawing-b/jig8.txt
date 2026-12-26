@@ -1,0 +1,15 @@
+{
+  "part": "JIG8",
+  "revision": "B",
+  "feature": "Paper registration jig / pin bore",
+  "unit": "um",
+  "bore": [
+    8013,
+    8021
+  ],
+  "clearance": [
+    12,
+    28
+  ],
+  "rule": "Both diameter limits apply. Include both endpoints."
+}

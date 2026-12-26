@@ -1,0 +1,11 @@
+{
+  "part": "JIG8",
+  "lot": "P23",
+  "unit": "um",
+  "readings": [
+    7996,
+    7999
+  ],
+  "errorBound": 2,
+  "scope": "Extreme diameter readings from every pin in this fictional lot."
+}
